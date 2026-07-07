@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Resultados-Chave (KRs)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#002D74;
+    --ink-soft:#4A6FA5;
+    --blue-light:#4FA1D9;
+    --green:#00995D;
+    --paper:#F3F6FA;
+    --paper-raised:#FFFFFF;
+    --line:#D8E1EC;
+    --risk:#B23A2E;
+    --p-clientes-bg:#E3F2E6; --p-clientes-border:#1F7A4B; --p-clientes-text:#155C39;
+    --p-processos-bg:#FDF6D6; --p-processos-border:#B8951F; --p-processos-text:#8A6D14;
+    --p-aprendizagem-bg:#FBE4E4; --p-aprendizagem-border:#B5433A; --p-aprendizagem-text:#8E332B;
+    --p-geral-bg:#E9EEF6; --p-geral-border:#4A6FA5; --p-geral-text:#33517E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:36px 20px 90px; }
+
+  .letterhead{ border-bottom:2px solid var(--ink); padding-bottom:16px; margin-bottom:24px; }
+  .letterhead .mark{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em;
+    color:var(--blue-light); text-transform:uppercase;
+  }
+  h1.title{
+    font-family:'Fraunces', serif; font-weight:600; font-size:clamp(26px, 4vw, 34px);
+    margin:6px 0 4px; letter-spacing:-0.01em; color:var(--ink);
+  }
+  .subtitle{ color:var(--ink-soft); font-size:15px; max-width:60ch; margin:0; }
+
+  /* Anatomy reference */
+  .anatomy{
+    border:1px solid var(--line); background:var(--paper-raised);
+    padding:20px 22px; margin-bottom:28px;
+  }
+  .anatomy .a-title{
+    font-family:'Fraunces',serif; font-weight:600; font-size:16px; margin:0 0 10px; color:var(--ink);
+  }
+  .anatomy .a-formula{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; line-height:2;
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px;
+  }
+  .chip{ padding:3px 10px; border-radius:3px; font-size:12px; white-space:nowrap; }
+  .chip.verbo{ background:#DCEBF7; color:var(--ink); }
+  .chip.metrica{ background:#DBF1E5; color:var(--p-clientes-text); }
+  .chip.placeholder{ background:#fff; color:var(--ink-soft); border:1px dashed var(--ink-soft); }
+  .chip.prazo{ background:#EAF2FA; color:var(--blue-light); border:1px solid var(--blue-light); }
+  .anatomy .a-legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink-soft); }
+  .anatomy .a-legend span.dot{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+
+  /* Search */
+  .search-box{
+    border:1px solid var(--line); background:var(--paper-raised); padding:26px; margin-bottom:8px;
+  }
+  label.field-label{
+    display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:8px;
+  }
+  textarea{
+    width:100%; font-family:'IBM Plex Sans', sans-serif; font-size:16px; color:var(--ink);
+    background:var(--paper); border:1px solid var(--line); padding:14px; border-radius:1px;
+    resize:vertical; min-height:90px;
+  }
+  textarea:focus{ outline:none; border-color:var(--blue-light); box-shadow:0 0 0 3px rgba(79,161,217,0.18); }
+  .chips-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .example-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; padding:6px 12px;
+    border:1px solid var(--line); background:var(--paper); color:var(--ink-soft);
+    cursor:pointer; border-radius:14px;
+  }
+  .example-chip:hover{ border-color:var(--blue-light); color:var(--ink); }
+  .search-actions{ display:flex; justify-content:flex-end; margin-top:16px; }
+  .btn{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
+    padding:13px 26px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; transition:opacity .15s;
+  }
+  .btn:hover{opacity:.85;}
+  .btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+  /* Results */
+  #results{ margin-top:32px; display:none; }
+  .detected-tag{
+    display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:.05em; text-transform:uppercase;
+    padding:6px 14px; border-radius:14px; margin-bottom:20px;
+  }
+  .results-heading{
+    font-family:'Fraunces',serif; font-weight:600; font-size:19px; margin:0 0 16px; color:var(--ink);
+  }
+  .kr-card{
+    border:1px solid var(--line); background:var(--paper-raised);
+    border-left-width:4px; padding:20px 22px; margin-bottom:16px;
+  }
+  .kr-sentence{ font-size:16px; line-height:1.9; margin-bottom:14px; }
+  .kr-explain{
+    display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:13.5px; color:var(--ink-soft);
+  }
+  .kr-explain dt{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink); padding-top:2px; white-space:nowrap; }
+  .kr-explain dd{ margin:0; }
+
+  .search-again{ text-align:center; margin-top:8px; }
+  .search-again button{
+    background:none; border:none; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;
+    font-size:12px; text-decoration:underline; cursor:pointer; padding:12px;
+  }
+
+  /* Common mistakes accordion */
+  .mistakes{ border:1px solid var(--line); background:var(--paper-raised); margin-top:36px; }
+  .mistakes summary{
+    cursor:pointer; padding:16px 20px; font-family:'IBM Plex Mono', monospace; font-size:12px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .mistakes summary::-webkit-details-marker{display:none;}
+  .mistakes summary:after{content:'+'; font-family:'IBM Plex Sans',sans-serif; font-size:16px;}
+  .mistakes[open] summary:after{content:'–';}
+  .mistakes .body{ padding:0 20px 20px; font-size:14px; color:var(--ink-soft); }
+  .mistakes .body ul{ margin:0; padding-left:20px; }
+  .mistakes .body li{ margin-bottom:10px; }
+  .mistakes .body strong{ color:var(--ink); }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:12px; margin-top:40px; font-family:'IBM Plex Mono',monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="letterhead">
+    <div class="mark">Ferramenta de apoio · Seguros</div>
+    <h1 class="title">Pesquisa de Resultados-Chave</h1>
+    <p class="subtitle">Descreva o que você quer alcançar na sua frente estratégica. A ferramenta sugere Resultados-Chave (KRs), com explicação de por que funcionam e como preencher os números.</p>
+  </div>
+
+  <div class="anatomy">
+    <div class="a-title">Anatomia de um bom KR</div>
+    <div class="a-formula">
+      <span class="chip verbo">Verbo de ação</span> +
+      <span class="chip metrica">métrica clara</span> +
+      <span class="chip placeholder">linha de base → meta</span> +
+      <span class="chip prazo">prazo</span>
+    </div>
+    <div class="a-legend">
+      <span><span class="dot" style="background:#4FA1D9"></span>O Objetivo já existe — o KR é a prova numérica de que ele avançou.</span>
+      <span><span class="dot" style="background:#00995D"></span>Sem linha de base e meta, um KR é só uma frase bonita.</span>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <label class="field-label">O que você quer melhorar, crescer ou resolver?</label>
+    <textarea id="ideaInput" placeholder="Ex.: quero que os segurados esperem menos tempo para receber uma resposta sobre o sinistro"></textarea>
+    <div class="chips-row" id="exampleChips"></div>
+    <div class="search-actions">
+      <button class="btn" id="searchBtn">Sugerir Resultados-Chave</button>
+    </div>
+  </div>
+
+  <div id="results">
+    <div id="detectedTagWrap"></div>
+    <h2 class="results-heading">Sugestões para a sua ideia</h2>
+    <div id="krCards"></div>
+    <div class="search-again"><button id="searchAgainBtn">← Pesquisar outra ideia</button></div>
+  </div>
+
+  <details class="mistakes">
+    <summary>Erros comuns ao escrever um KR</summary>
+    <div class="body">
+      <ul>
+        <li><strong>Descrever uma tarefa, não um resultado.</strong> "Lançar uma campanha de marca" é uma ação; "Aumentar o reconhecimento de marca de 40% para 55%" é um resultado. A tarefa pode falhar em gerar o resultado — por isso o KR mede o efeito, não a atividade.</li>
+        <li><strong>Meta sem linha de base.</strong> Dizer "chegar a 90% de satisfação" sem saber onde você está hoje não permite avaliar se a meta é ambiciosa, realista ou já foi alcançada.</li>
+        <li><strong>Métrica vaga.</strong> "Melhorar o atendimento" não é mensurável. Prefira uma métrica específica: tempo de resposta, CSAT, taxa de resolução no primeiro contato.</li>
+        <li><strong>Sem prazo.</strong> Um KR sem prazo não cria urgência nem permite saber quando checar o progresso.</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>SEGUROS · PESQUISA DE KRS · uso interno</footer>
+</div>
+
+<script>
+(function(){
+  const PERSPECTIVES = {
+    clientes:{label:'Clientes e Mercado', bg:'var(--p-clientes-bg)', border:'var(--p-clientes-border)', text:'var(--p-clientes-text)'},
+    processos:{label:'Processos', bg:'var(--p-processos-bg)', border:'var(--p-processos-border)', text:'var(--p-processos-text)'},
+    aprendizagem:{label:'Aprendizagem e Crescimento', bg:'var(--p-aprendizagem-bg)', border:'var(--p-aprendizagem-border)', text:'var(--p-aprendizagem-text)'},
+    geral:{label:'Sem frente específica identificada', bg:'var(--p-geral-bg)', border:'var(--p-geral-border)', text:'var(--p-geral-text)'}
+  };
+
+  const FRENTES = [
+    {id:1, perspective:'clientes', label:'Fortalecer a percepção do portfólio',
+      keywords:['marca','percepção','reconhecimento','portfólio','divulgação','posicionamento','conhecid','imagem'],
+      krs:[
+        {desc:'Aumentar o reconhecimento espontâneo da marca', unit:'%',
+         why:'Mede diretamente se mais pessoas lembram da marca sem estímulo — um indicador direto de presença de mercado, e não apenas de esforço de divulgação.',
+         tip:'Use uma pesquisa de marca (mesmo informal, com clientes e prospects) como linha de base. Um salto de 3 a 5 pontos percentuais por semestre costuma ser ambicioso e realista.'},
+        {desc:'Elevar o índice de conhecimento do portfólio completo entre corretores e canais parceiros', unit:'%',
+         why:'Se quem vende não conhece todos os produtos, o portfólio nunca será percebido por completo pelo cliente final.',
+         tip:'Baseie-se em uma avaliação simples (quiz ou pesquisa) com a rede de vendas antes e depois de uma ação de capacitação.'},
+        {desc:'Aumentar o percentual de clientes com mais de um produto contratado (cross-sell)', unit:'%',
+         why:'Prova que o portfólio está sendo percebido como integrado, e não apenas pelo produto de entrada.',
+         tip:'Baseline: % atual da carteira com 2+ produtos. Meta: projete com base no potencial de cross-sell já mapeado.'}
+      ]},
+    {id:2, perspective:'clientes', label:'Crescer a carteira com sustentabilidade e diversificação',
+      keywords:['crescer','carteira','novos clientes','diversificação','captação','vendas','novos segurados','expansão','crescimento'],
+      krs:[
+        {desc:'Aumentar o número total de clientes ativos', unit:'nº',
+         why:'É a métrica mais direta de crescimento — mostra se a base está de fato se expandindo, não apenas o faturamento.',
+         tip:'Baseline: nº atual de clientes ativos (com apólice vigente). Meta: defina junto com a área comercial, considerando sazonalidade.'},
+        {desc:'Elevar a participação de produtos além do principal no total de receita (diversificação)', unit:'%',
+         why:'Crescer só concentrado em um produto aumenta o risco. Diversificação é sustentabilidade, não só volume.',
+         tip:'Calcule a % de receita fora do produto-carro-chefe hoje, e estabeleça quanto ela deve crescer no período.'},
+        {desc:'Aumentar o número de canais ou parceiros ativos na distribuição', unit:'nº',
+         why:'Mais canais ativos reduzem a dependência de um único ponto de venda e ampliam o alcance de forma sustentável.',
+         tip:'Conte parceiros com pelo menos uma venda no período como "ativos" para a linha de base.'}
+      ]},
+    {id:3, perspective:'clientes', label:'Ampliar a satisfação e a confiança dos clientes',
+      keywords:['satisfação','confiança','nps','atendimento','experiência','reclamação','csat'],
+      krs:[
+        {desc:'Elevar o NPS geral', unit:'pontos',
+         why:'É o indicador mais usado de lealdade e recomendação — resume em um número a percepção geral do cliente.',
+         tip:'Baseline: última medição de NPS disponível. Metas de +5 a +10 pontos por semestre já são consideradas ambiciosas na maioria dos setores.'},
+        {desc:'Aumentar o CSAT no atendimento e na jornada de sinistro', unit:'%',
+         why:'O NPS mede a relação geral; o CSAT mede a satisfação em um momento específico — geralmente o mais crítico da experiência.',
+         tip:'Meça CSAT logo após o atendimento (pesquisa pós-interação) para ter uma linha de base confiável.'},
+        {desc:'Reduzir o número de reclamações registradas em órgãos reguladores ou de defesa do consumidor', unit:'nº',
+         why:'Reclamações formais são um sinal de insatisfação que já escapou do controle interno — reduzi-las indica melhora real na experiência.',
+         tip:'Use o número de reclamações do último período (ex.: últimos 12 meses) como linha de base.'}
+      ]},
+    {id:4, perspective:'processos', label:'Implementar a gestão integrada de canais de vendas',
+      keywords:['canais de venda','corretor','integração comercial','plataforma de vendas','cooperativa de crédito','canal de distribuição'],
+      krs:[
+        {desc:'Integrar os canais de venda a uma plataforma única de gestão comercial', unit:'%',
+         why:'Canais desconectados geram retrabalho e perda de informação sobre o cliente — a integração é o que viabiliza uma visão única.',
+         tip:'Meça como % dos canais já operando na plataforma única, com meta de cobertura total até o prazo definido.'},
+        {desc:'Reduzir o tempo médio do ciclo de vendas entre canais', unit:'dias',
+         why:'Um ciclo mais curto é sinal de que os canais estão de fato trabalhando de forma integrada, e não em silos.',
+         tip:'Baseline: tempo médio hoje, do primeiro contato até a emissão da apólice, por canal.'},
+        {desc:'Aumentar a taxa de conversão de leads compartilhados entre canais', unit:'%',
+         why:'Mostra se a integração está gerando resultado prático — leads que circulam entre canais e se convertem melhor.',
+         tip:'Baseline: taxa de conversão atual de leads que passam por mais de um canal antes da venda.'}
+      ]},
+    {id:5, perspective:'processos', label:'Evoluir os processos de gestão dos clientes',
+      keywords:['atendimento ao cliente','processo de atendimento','jornada do cliente','autoatendimento','sac','resposta ao cliente','tempo de resposta'],
+      krs:[
+        {desc:'Reduzir o tempo médio de resposta a solicitações dos clientes', unit:'horas ou dias',
+         why:'Tempo de resposta é um dos fatores mais citados em pesquisas de satisfação — e um dos mais fáceis de medir e melhorar processo a processo.',
+         tip:'Baseline: tempo médio atual entre a solicitação e a primeira resposta útil, não apenas a confirmação automática.'},
+        {desc:'Aumentar o percentual de jornadas disponíveis em autoatendimento digital', unit:'%',
+         why:'Mais autoatendimento reduz a dependência de atendimento humano para questões simples, liberando a equipe para casos complexos.',
+         tip:'Liste as jornadas do cliente hoje e calcule quantas já têm opção 100% digital como linha de base.'},
+        {desc:'Elevar o índice de resolução no primeiro contato (FCR)', unit:'%',
+         why:'Resolver na primeira vez evita retrabalho e é um dos indicadores mais fortes de eficiência percebida pelo cliente.',
+         tip:'Baseline: % de chamados/solicitações resolvidos sem necessidade de um segundo contato, no último trimestre.'}
+      ]},
+    {id:6, perspective:'processos', label:'Aprimorar os processos de gestão integrada',
+      keywords:['processo interno','eficiência operacional','custo administrativo','padronização','integração de dados','backoffice'],
+      krs:[
+        {desc:'Reduzir o índice de despesas administrativas sobre a receita', unit:'%',
+         why:'É a forma mais direta de medir ganho de eficiência operacional — fazer mais com uma estrutura de custo mais enxuta.',
+         tip:'Baseline: % atual de despesas administrativas sobre a receita, extraído do último fechamento disponível.'},
+        {desc:'Aumentar o percentual de processos internos mapeados e padronizados entre áreas', unit:'%',
+         why:'Processos padronizados são a base para automatizar e reduzir erros — sem mapeamento, qualquer ganho de eficiência é pontual.',
+         tip:'Conte quantos processos-chave já têm um fluxo documentado e padronizado hoje como ponto de partida.'},
+        {desc:'Reduzir o tempo médio de integração de dados entre áreas ou unidades', unit:'dias',
+         why:'Dados demorados para integrar atrasam decisões e geram retrabalho em cadeia — reduzir esse tempo acelera toda a operação.',
+         tip:'Baseline: tempo médio hoje entre a geração do dado em uma área e sua disponibilidade consolidada para uso.'}
+      ]},
+    {id:7, perspective:'aprendizagem', label:'Evoluir pessoas para colaborar e realizar com foco em cliente e resultados',
+      keywords:['pessoas','colaboradores','cultura','clima organizacional','engajamento','treinamento','liderança','equipe','turnover'],
+      krs:[
+        {desc:'Elevar o índice de clima organizacional', unit:'pontos',
+         why:'Clima organizacional é um preditor forte de produtividade e retenção — pessoas engajadas entregam mais e ficam mais tempo.',
+         tip:'Baseline: última pesquisa de clima aplicada. Compare com a média do setor, se disponível, para calibrar a meta.'},
+        {desc:'Aumentar o eNPS (satisfação interna dos colaboradores)', unit:'pontos',
+         why:'Assim como o NPS mede a lealdade do cliente, o eNPS mede a disposição do colaborador em recomendar a empresa como lugar para trabalhar.',
+         tip:'Baseline: última medição de eNPS. Metas de +5 a +10 pontos por ciclo já são consideradas relevantes.'},
+        {desc:'Reduzir o turnover voluntário em posições-chave', unit:'%',
+         why:'Turnover alto em posições-chave indica problemas de cultura, liderança ou reconhecimento — e tem custo direto de recontratação e treinamento.',
+         tip:'Baseline: % de saída voluntária nessas posições nos últimos 12 meses.'}
+      ]}
+  ];
+
+  const GERAL_KRS = [
+    {desc:'Aumentar a adesão da iniciativa entre o público-alvo', unit:'%',
+     why:'Antes de medir impacto, é preciso garantir que a iniciativa está de fato sendo usada ou adotada pelas pessoas certas.',
+     tip:'Defina quem é o público-alvo e meça que fração dele já está engajada com a iniciativa hoje.'},
+    {desc:'Elevar o nível de satisfação das pessoas envolvidas', unit:'%',
+     why:'Satisfação é um indicador de qualidade percebida — mesmo iniciativas bem executadas podem falhar se não forem bem recebidas.',
+     tip:'Uma pesquisa simples de 1 a 5 já é suficiente como linha de base inicial.'},
+    {desc:'Reduzir o tempo ou custo do processo relacionado', unit:'% ou dias',
+     why:'Ganho de eficiência é um resultado concreto e fácil de comunicar, mesmo quando o tema ainda não tem métricas maduras.',
+     tip:'Meça o tempo ou custo atual do processo antes de qualquer mudança, para ter uma linha de base confiável.'}
+  ];
+
+  const IDEA_EXAMPLES = [
+    'reduzir o tempo de resposta ao segurado no sinistro',
+    'aumentar as vendas nos canais parceiros',
+    'melhorar o clima organizacional do time',
+    'crescer a base de clientes com diversificação'
+  ];
+
+  const ideaInput = document.getElementById('ideaInput');
+  const exampleChips = document.getElementById('exampleChips');
+  exampleChips.innerHTML = IDEA_EXAMPLES.map(t=>`<button type="button" class="example-chip">${t}</button>`).join('');
+  exampleChips.querySelectorAll('.example-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{ ideaInput.value = chip.textContent; ideaInput.focus(); });
+  });
+
+  function detectFrente(text){
+    const lower = text.toLowerCase();
+    let best = null, bestScore = 0;
+    FRENTES.forEach(f=>{
+      let score = 0;
+      f.keywords.forEach(k=>{ if(lower.includes(k)) score++; });
+      if(score > bestScore){ bestScore = score; best = f; }
+    });
+    return bestScore>0 ? best : null;
+  }
+
+  function renderResults(){
+    const text = ideaInput.value.trim();
+    if(text.length<6){ ideaInput.focus(); return; }
+    const frente = detectFrente(text);
+    const persp = frente ? PERSPECTIVES[frente.perspective] : PERSPECTIVES.geral;
+    const krs = frente ? frente.krs : GERAL_KRS;
+
+    const tagWrap = document.getElementById('detectedTagWrap');
+    tagWrap.innerHTML = `<div class="detected-tag" style="background:${persp.bg};color:${persp.text};border:1px solid ${persp.border}">
+      ${frente ? `Frente identificada: ${frente.label}` : persp.label}
+    </div>`;
+
+    const cardsEl = document.getElementById('krCards');
+    cardsEl.innerHTML = krs.map(k=>`
+      <div class="kr-card" style="border-left-color:${persp.border}">
+        <div class="kr-sentence">
+          <span class="chip verbo">${verbFrom(k.desc)}</span>
+          <span class="chip metrica">${metricFrom(k.desc)}</span>
+          <span class="chip placeholder">linha de base → meta (${k.unit})</span>
+          <span class="chip prazo">até [prazo]</span>
+        </div>
+        <dl class="kr-explain">
+          <dt>Por que funciona</dt><dd>${k.why}</dd>
+          <dt>Como definir</dt><dd>${k.tip}</dd>
+        </dl>
+      </div>
+    `).join('');
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  // Split "Verbo + resto" for visual chip — first word is the action verb in all templates
+  function verbFrom(desc){
+    const parts = desc.split(' ');
+    return parts[0];
+  }
+  function metricFrom(desc){
+    const parts = desc.split(' ');
+    return parts.slice(1).join(' ');
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', renderResults);
+  ideaInput.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' && (e.metaKey || e.ctrlKey)) renderResults();
+  });
+  document.getElementById('searchAgainBtn').addEventListener('click', ()=>{
+    document.getElementById('results').style.display='none';
+    ideaInput.value='';
+    ideaInput.focus();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+</script>
+</body>
+</html>

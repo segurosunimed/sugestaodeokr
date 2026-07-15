@@ -2,387 +2,839 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<title>Gerador de KRs e Iniciativas — Desdobramento Estratégico</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pesquisa de Resultados-Chave (KRs)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ink:#002D74;
-    --ink-soft:#4A6FA5;
-    --blue-light:#4FA1D9;
-    --green:#00995D;
-    --paper:#F3F6FA;
-    --paper-raised:#FFFFFF;
-    --line:#D8E1EC;
-    --risk:#B23A2E;
-    --p-clientes-bg:#E3F2E6; --p-clientes-border:#1F7A4B; --p-clientes-text:#155C39;
-    --p-processos-bg:#FDF6D6; --p-processos-border:#B8951F; --p-processos-text:#8A6D14;
-    --p-aprendizagem-bg:#FBE4E4; --p-aprendizagem-border:#B5433A; --p-aprendizagem-text:#8E332B;
-    --p-geral-bg:#E9EEF6; --p-geral-border:#4A6FA5; --p-geral-text:#33517E;
+  :root {
+    --bg: #F5F4EF;
+    --paper: #FFFFFF;
+    --ink: #16233B;
+    --ink-soft: #4B5768;
+    --line: #DEDCD2;
+    --green: #0F7A55;
+    --green-dark: #0A5A3E;
+    --green-tint: #E7F3EC;
+    --amber: #B8791A;
+    --amber-tint: #FBF0DD;
+    --rose: #A5455B;
+    --rose-tint: #F8E9EC;
+    --shadow: 0 1px 2px rgba(22,35,59,0.04);
   }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:'IBM Plex Sans', sans-serif;
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
   }
-  .wrap{ max-width:760px; margin:0 auto; padding:36px 20px 90px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 48px 24px 96px; }
 
-  .letterhead{ border-bottom:2px solid var(--ink); padding-bottom:16px; margin-bottom:24px; }
-  .letterhead .mark{
-    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em;
-    color:var(--blue-light); text-transform:uppercase;
+  header.top { margin-bottom: 48px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green-dark);
+    margin: 0 0 10px;
   }
-  h1.title{
-    font-family:'Fraunces', serif; font-weight:600; font-size:clamp(26px, 4vw, 34px);
-    margin:6px 0 4px; letter-spacing:-0.01em; color:var(--ink);
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 38px;
+    margin: 0 0 14px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
   }
-  .subtitle{ color:var(--ink-soft); font-size:15px; max-width:60ch; margin:0; }
-
-  /* Anatomy reference */
-  .anatomy{
-    border:1px solid var(--line); background:var(--paper-raised);
-    padding:20px 22px; margin-bottom:28px;
-  }
-  .anatomy .a-title{
-    font-family:'Fraunces',serif; font-weight:600; font-size:16px; margin:0 0 10px; color:var(--ink);
-  }
-  .anatomy .a-formula{
-    font-family:'IBM Plex Mono',monospace; font-size:13px; line-height:2;
-    display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px;
-  }
-  .chip{ padding:3px 10px; border-radius:3px; font-size:12px; white-space:nowrap; }
-  .chip.verbo{ background:#DCEBF7; color:var(--ink); }
-  .chip.metrica{ background:#DBF1E5; color:var(--p-clientes-text); }
-  .chip.placeholder{ background:#fff; color:var(--ink-soft); border:1px dashed var(--ink-soft); }
-  .chip.prazo{ background:#EAF2FA; color:var(--blue-light); border:1px solid var(--blue-light); }
-  .anatomy .a-legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink-soft); }
-  .anatomy .a-legend span.dot{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:middle; }
-
-  /* Search */
-  .search-box{
-    border:1px solid var(--line); background:var(--paper-raised); padding:26px; margin-bottom:8px;
-  }
-  label.field-label{
-    display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:8px;
-  }
-  textarea{
-    width:100%; font-family:'IBM Plex Sans', sans-serif; font-size:16px; color:var(--ink);
-    background:var(--paper); border:1px solid var(--line); padding:14px; border-radius:1px;
-    resize:vertical; min-height:90px;
-  }
-  textarea:focus{ outline:none; border-color:var(--blue-light); box-shadow:0 0 0 3px rgba(79,161,217,0.18); }
-  .chips-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-  .example-chip{
-    font-family:'IBM Plex Mono', monospace; font-size:11.5px; padding:6px 12px;
-    border:1px solid var(--line); background:var(--paper); color:var(--ink-soft);
-    cursor:pointer; border-radius:14px;
-  }
-  .example-chip:hover{ border-color:var(--blue-light); color:var(--ink); }
-  .search-actions{ display:flex; justify-content:flex-end; margin-top:16px; }
-  .btn{
-    font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
-    padding:13px 26px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; transition:opacity .15s;
-  }
-  .btn:hover{opacity:.85;}
-  .btn:disabled{ opacity:.35; cursor:not-allowed; }
-
-  /* Results */
-  #results{ margin-top:32px; display:none; }
-  .detected-tag{
-    display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace;
-    font-size:11px; letter-spacing:.05em; text-transform:uppercase;
-    padding:6px 14px; border-radius:14px; margin-bottom:20px;
-  }
-  .results-heading{
-    font-family:'Fraunces',serif; font-weight:600; font-size:19px; margin:0 0 16px; color:var(--ink);
-  }
-  .kr-card{
-    border:1px solid var(--line); background:var(--paper-raised);
-    border-left-width:4px; padding:20px 22px; margin-bottom:16px;
-  }
-  .kr-sentence{ font-size:16px; line-height:1.9; margin-bottom:14px; }
-  .kr-explain{
-    display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:13.5px; color:var(--ink-soft);
-  }
-  .kr-explain dt{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink); padding-top:2px; white-space:nowrap; }
-  .kr-explain dd{ margin:0; }
-
-  .search-again{ text-align:center; margin-top:8px; }
-  .search-again button{
-    background:none; border:none; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;
-    font-size:12px; text-decoration:underline; cursor:pointer; padding:12px;
+  header.top p {
+    max-width: 640px;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin: 0;
   }
 
-  /* Common mistakes accordion */
-  .mistakes{ border:1px solid var(--line); background:var(--paper-raised); margin-top:36px; }
-  .mistakes summary{
-    cursor:pointer; padding:16px 20px; font-family:'IBM Plex Mono', monospace; font-size:12px;
-    letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
-    display:flex; justify-content:space-between; align-items:center;
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 44px 0 14px;
   }
-  .mistakes summary::-webkit-details-marker{display:none;}
-  .mistakes summary:after{content:'+'; font-family:'IBM Plex Sans',sans-serif; font-size:16px;}
-  .mistakes[open] summary:after{content:'–';}
-  .mistakes .body{ padding:0 20px 20px; font-size:14px; color:var(--ink-soft); }
-  .mistakes .body ul{ margin:0; padding-left:20px; }
-  .mistakes .body li{ margin-bottom:10px; }
-  .mistakes .body strong{ color:var(--ink); }
 
-  footer{ text-align:center; color:var(--ink-soft); font-size:12px; margin-top:40px; font-family:'IBM Plex Mono',monospace; }
+  .persp-group { margin-bottom: 6px; }
+  .persp-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 28px 0 10px;
+  }
+  .persp-header .bar { width: 18px; height: 3px; border-radius: 2px; }
+  .persp-header h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .obj-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+  }
+  .obj-card.persp-clientes { border-left-color: var(--green); }
+  .obj-card.persp-processos { border-left-color: var(--amber); }
+  .obj-card.persp-pessoas { border-left-color: var(--rose); }
+  .obj-card.selected { box-shadow: 0 0 0 1.5px var(--ink); }
+
+  .obj-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .obj-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .obj-title {
+    font-size: 15px;
+    font-weight: 500;
+    flex: 1;
+  }
+  .obj-toggle {
+    font-size: 12px;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+  .use-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--green-dark);
+    background: var(--green-tint);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .use-btn:hover { background: #D8ECE1; }
+  .use-btn.active { background: var(--green); color: #fff; }
+
+  .obj-body {
+    display: none;
+    padding: 0 18px 20px 50px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--line);
+  }
+  .obj-body.open { display: block; padding-top: 16px; }
+  .obj-body p { margin: 0 0 12px; }
+  .obj-body .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 14px 0 6px;
+  }
+  .obj-body ul { margin: 0; padding-left: 18px; }
+  .obj-body li { margin-bottom: 4px; }
+
+  .tema-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .tema-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tema-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .tema-title-wrap { flex: 1; min-width: 0; }
+  .tema-title { font-size: 15px; font-weight: 500; }
+  .tema-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green-dark);
+    margin-top: 2px;
+  }
+  .tema-toggle { font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
+  .tema-body {
+    display: none;
+    padding: 0 18px 20px 50px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--line);
+  }
+  .tema-body.open { display: block; padding-top: 16px; }
+  .tema-body p { margin: 0 0 12px; }
+  .tema-body .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 14px 0 6px;
+  }
+  .tema-obj-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tema-obj-chip {
+    font-size: 12.5px;
+    background: var(--green-tint);
+    color: var(--green-dark);
+    border: none;
+    border-radius: 20px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .tema-obj-chip:hover { background: #D8ECE1; }
+
+  .tema-chip {
+    display: inline-block;
+    font-size: 12.5px;
+    background: var(--amber-tint);
+    color: var(--amber);
+    border: none;
+    border-radius: 20px;
+    padding: 4px 10px;
+    margin: 0 6px 6px 0;
+    cursor: pointer;
+  }
+  .tema-chip:hover { background: #F5E4C0; }
+
+  .generator {
+    margin-top: 52px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .generator h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    margin: 0 0 6px;
+  }
+  .generator .sub { color: var(--ink-soft); font-size: 14px; margin: 0 0 20px; }
+
+  .selected-obj-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-tint);
+    color: var(--green-dark);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .selected-obj-pill.empty { background: var(--amber-tint); color: var(--amber); }
+
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    resize: vertical;
+    background: #FDFDFB;
+  }
+  textarea:focus { outline: none; border-color: var(--green); }
+
+  .gen-btn {
+    margin-top: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #fff;
+    background: var(--green);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    cursor: pointer;
+  }
+  .gen-btn:hover { background: var(--green-dark); }
+  .gen-btn:disabled { background: #B9C2BD; cursor: default; }
+
+  .result { margin-top: 30px; }
+  .result.hidden { display: none; }
+  .loading {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .error-box {
+    background: var(--rose-tint);
+    color: var(--rose);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+  }
+
+  .kr-block {
+    border-top: 1px solid var(--line);
+    padding: 20px 0;
+  }
+  .kr-block:first-child { border-top: none; padding-top: 0; }
+  .kr-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--green-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .kr-text {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 6px 0 14px;
+  }
+  .init-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .init-item:first-child { border-top: none; }
+  .init-name { font-weight: 500; font-size: 14px; min-width: 190px; }
+  .init-rationale { color: var(--ink-soft); font-size: 13.5px; }
+
+  .obs-box {
+    margin-top: 24px;
+    background: var(--amber-tint);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 14px;
+    color: #6b4a10;
+  }
+  .obs-box .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    color: #6b4a10;
+  }
+
+  footer.note {
+    margin-top: 40px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 28px; }
+    .obj-head { flex-wrap: wrap; }
+    .use-btn { order: 3; width: 100%; text-align: center; margin-top: 8px; }
+    .init-item { flex-direction: column; }
+    .init-name { min-width: auto; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="letterhead">
-    <div class="mark">Ferramenta de apoio · Seguros</div>
-    <h1 class="title">Pesquisa de Resultados-Chave</h1>
-    <p class="subtitle">Descreva o que você quer alcançar na sua frente estratégica. A ferramenta sugere Resultados-Chave (KRs), com explicação de por que funcionam e como preencher os números.</p>
+  <header class="top">
+    <p class="eyebrow">Mapa estratégico 2025–2028 · Seguros Unimed</p>
+    <h1>Gerador de KRs e iniciativas</h1>
+    <p>Os 7 objetivos abaixo já estão definidos e não devem mudar. Escolha um objetivo, descreva sua ideia e o assistente sugere Key Results mensuráveis e iniciativas amarradas a eles — sem propor novos objetivos.</p>
+  </header>
+
+  <p class="section-label">Objetivos estratégicos</p>
+  <div id="objectives-list"></div>
+
+  <p class="section-label">Temas estratégicos</p>
+  <p style="color: var(--ink-soft); font-size: 14px; margin: -6px 0 16px;">Prioridades transversais que atravessam vários objetivos, cada uma com uma meta declarada. Usadas para embasar as metas dos KRs sempre que fizer sentido.</p>
+  <div id="temas-list"></div>
+
+  <div class="generator">
+    <h2>Descreva sua ideia</h2>
+    <p class="sub">Conte o que você tem em mente — uma iniciativa, um problema a resolver, ou só uma direção. O assistente organiza isso em KRs e iniciativas para o objetivo selecionado.</p>
+
+    <div id="selected-pill" class="selected-obj-pill empty">Nenhum objetivo selecionado — clique em "Usar este objetivo" acima</div>
+
+    <textarea id="idea-input" placeholder="Ex.: quero melhorar a forma como os corretores acompanham o status das propostas em andamento"></textarea>
+    <br>
+    <button class="gen-btn" id="gen-btn">Gerar KRs e iniciativas</button>
+
+    <div class="result hidden" id="result"></div>
   </div>
 
-  <div class="anatomy">
-    <div class="a-title">Anatomia de um bom KR</div>
-    <div class="a-formula">
-      <span class="chip verbo">Verbo de ação</span> +
-      <span class="chip metrica">métrica clara</span> +
-      <span class="chip placeholder">linha de base → meta</span> +
-      <span class="chip prazo">prazo</span>
-    </div>
-    <div class="a-legend">
-      <span><span class="dot" style="background:#4FA1D9"></span>O Objetivo já existe — o KR é a prova numérica de que ele avançou.</span>
-      <span><span class="dot" style="background:#00995D"></span>Sem linha de base e meta, um KR é só uma frase bonita.</span>
-    </div>
-  </div>
+  <footer class="note">As sugestões são geradas por IA a partir das descrições oficiais dos objetivos. Valide baselines, metas e viabilidade com o time responsável antes de formalizar.</footer>
 
-  <div class="search-box">
-    <label class="field-label">O que você quer melhorar, crescer ou resolver?</label>
-    <textarea id="ideaInput" placeholder="Ex.: quero que os segurados esperem menos tempo para receber uma resposta sobre o sinistro"></textarea>
-    <div class="chips-row" id="exampleChips"></div>
-    <div class="search-actions">
-      <button class="btn" id="searchBtn">Sugerir Resultados-Chave</button>
-    </div>
-  </div>
-
-  <div id="results">
-    <div id="detectedTagWrap"></div>
-    <h2 class="results-heading">Sugestões para a sua ideia</h2>
-    <div id="krCards"></div>
-    <div class="search-again"><button id="searchAgainBtn">← Pesquisar outra ideia</button></div>
-  </div>
-
-  <details class="mistakes">
-    <summary>Erros comuns ao escrever um KR</summary>
-    <div class="body">
-      <ul>
-        <li><strong>Descrever uma tarefa, não um resultado.</strong> "Lançar uma campanha de marca" é uma ação; "Aumentar o reconhecimento de marca de 40% para 55%" é um resultado. A tarefa pode falhar em gerar o resultado — por isso o KR mede o efeito, não a atividade.</li>
-        <li><strong>Meta sem linha de base.</strong> Dizer "chegar a 90% de satisfação" sem saber onde você está hoje não permite avaliar se a meta é ambiciosa, realista ou já foi alcançada.</li>
-        <li><strong>Métrica vaga.</strong> "Melhorar o atendimento" não é mensurável. Prefira uma métrica específica: tempo de resposta, CSAT, taxa de resolução no primeiro contato.</li>
-        <li><strong>Sem prazo.</strong> Um KR sem prazo não cria urgência nem permite saber quando checar o progresso.</li>
-      </ul>
-    </div>
-  </details>
-
-  <footer>SEGUROS · PESQUISA DE KRS · uso interno</footer>
 </div>
 
 <script>
-(function(){
-  const PERSPECTIVES = {
-    clientes:{label:'Clientes e Mercado', bg:'var(--p-clientes-bg)', border:'var(--p-clientes-border)', text:'var(--p-clientes-text)'},
-    processos:{label:'Processos', bg:'var(--p-processos-bg)', border:'var(--p-processos-border)', text:'var(--p-processos-text)'},
-    aprendizagem:{label:'Aprendizagem e Crescimento', bg:'var(--p-aprendizagem-bg)', border:'var(--p-aprendizagem-border)', text:'var(--p-aprendizagem-text)'},
-    geral:{label:'Sem frente específica identificada', bg:'var(--p-geral-bg)', border:'var(--p-geral-border)', text:'var(--p-geral-text)'}
-  };
+const OBJECTIVES = [
+  {
+    num: 1,
+    persp: "clientes",
+    perspLabel: "Clientes e mercado",
+    title: "Fortalecer a percepção do portfólio da Seguros Unimed em todos os segmentos de atuação",
+    description: "Consolidar, junto ao mercado, a percepção de que a empresa possui um portfólio completo e integrado, capaz de atender de forma ampla e consistente todos os seus segmentos de atuação. A percepção deve ser construída considerando todos os stakeholders relevantes: clientes, corretores, beneficiários, órgãos reguladores, Sistema Unimed, prestadores de serviço e também o público não cliente. O portfólio compreende saúde, odontologia, ramos elementares, vida e previdência, e deve ser comunicado de forma clara, explícita e proativa. São fundamentais ações estruturadas de marketing e relacionamento, como cross sell entre ramos e campanhas de comunicação institucional.",
+    indicadores: [
+      "Pesquisas de mercado e análises de mídia (incluindo reconhecimento de marca, como top of mind)",
+      "Evolução do cross sell — aumento de clientes com contratação de todos os ramos do portfólio"
+    ],
+    temas: ["Evoluir Modelo de Negócio SUSEP", "Evoluir Modelo de Negócio Saúde", "Evoluir Modelo de Negócio Odonto"],
+    naoAbrange: []
+  },
+  {
+    num: 2,
+    persp: "clientes",
+    perspLabel: "Clientes e mercado",
+    title: "Crescer carteira de clientes com sustentabilidade e diversificação",
+    description: "Crescimento da carteira de clientes por meio de venda nova de produtos financeiramente sustentáveis e rentáveis, com ênfase na diversificação além do produto saúde. Sustentabilidade aqui é rentabilidade e equilíbrio econômico do portfólio, não ESG. A estratégia contempla ampliação da presença em odontologia, vida, previdência e ramos elementares, via cross sell, upsell, operação de balcão, aquisição de carteiras rentáveis e, quando aplicável, compra de pequenas operadoras com portfólio diversificado.",
+    indicadores: [
+      "Crescimento da carteira nos produtos odontologia, vida, previdência e ramos elementares",
+      "Evolução da distribuição do faturamento entre segmentos, reduzindo concentração no produto saúde (atualmente 84% saúde / 16% demais)",
+      "Evolução da rentabilidade em todos os produtos, sem que um produto tenha prejuízo por bancar os demais",
+      "Evolução do cross sell e upsell"
+    ],
+    temas: ["Evoluir Modelo de Negócio SUSEP", "Evoluir Modelo de Negócio Saúde", "Evoluir Modelo de Negócio Odonto", "Lançar 4 novos negócios até 2028"],
+    naoAbrange: ["Gestão ou otimização da carteira atual (legado), como redução de sinistralidade ou eficiência operacional"]
+  },
+  {
+    num: 3,
+    persp: "clientes",
+    perspLabel: "Clientes e mercado",
+    title: "Ampliar a satisfação e a confiança dos clientes",
+    description: "Aprimorar a experiência dos clientes — estipulantes, beneficiários e segurados — de forma consistente e contínua, fortalecendo a confiança na empresa e reduzindo saídas motivadas por insatisfação. Foco em uma jornada clara, eficiente e humanizada. Ações prioritárias: usabilidade dos canais digitais, transparência na contratação/aceitação/renovação, comunicação clara e tempestiva, visibilidade de prazos, canais de atendimento resolutivos, atendimento humanizado e cuidado coordenado (comitês de saúde).",
+    indicadores: [
+      "Pesquisas de satisfação (NPS, RH Experience, focus groups)",
+      "Tempo médio de permanência dos clientes nos contratos",
+      "Redução de riscos e cartas de cancelamento",
+      "Avaliação em plataformas de reputação, como Reclame Aqui"
+    ],
+    temas: ["Evoluir Processos-Chave Voltados à Cadeia de Valor dos Clientes"],
+    naoAbrange: ["Retenção ativa como foco principal — o foco é a experiência, não ações diretas de retenção", "Pesos diferenciados por público (estipulante, beneficiário, segurado) ainda em definição"]
+  },
+  {
+    num: 4,
+    persp: "processos",
+    perspLabel: "Processos",
+    title: "Implementar a gestão integrada de canais de vendas",
+    description: "Estruturar e aprimorar a gestão integrada dos canais de vendas — cooperativas de crédito, Unimeds, corretores e corretora digital — garantindo experiência consistente, fluida e padronizada em todos os pontos de contato, com visão omnichannel. Ações concentradas em centralizar contratações em um ambiente único, padronizar e simplificar processos comerciais e melhorar a experiência de contratação em todos os canais, com fluxos mais interativos, transparentes, ágeis e resolutivos.",
+    indicadores: [
+      "Taxa de conversão por canal (propostas recebidas versus fechadas)",
+      "Tempo médio de emissão de propostas e retorno aos canais",
+      "Pesquisas de satisfação dos canais de vendas (NPS, focus groups)"
+    ],
+    temas: ["Evoluir Modelo de Negócio SUSEP", "Evoluir Modelo de Negócio Saúde"],
+    naoAbrange: ["Aumento de vendas como finalidade direta — o foco é eficiência, experiência e integração dos canais"]
+  },
+  {
+    num: 5,
+    persp: "processos",
+    perspLabel: "Processos",
+    title: "Evoluir processos de gestão dos clientes",
+    description: "Evolução dos processos internos de gestão dos clientes, garantindo operação mais integrada, eficiente e transversal entre produtos e canais. Estruturar gestão omnichannel com informações centralizadas e acessíveis por todas as áreas. Foco na melhoria da 'cozinha' interna: processos mais ágeis, conectados, automatizados e resolutivos. Exemplos: unificação de boletos (saúde e odonto), meios de pagamento transversais, base cadastral única, vendas conjuntas de múltiplos produtos, sistemas de CRM com visão integrada do cliente.",
+    indicadores: [
+      "Redução de despesas administrativas (DA)",
+      "Revisão e melhoria dos SLAs internos",
+      "Indicadores de satisfação, engajamento e saúde organizacional dos colaboradores (absenteísmo, atestados, horas extras)",
+      "Grau de utilização de inteligência artificial, automações e melhorias de processos"
+    ],
+    temas: ["Evoluir Modelo de Negócio Odonto", "Evoluir Processos-Chave Voltados à Cadeia de Valor dos Clientes"],
+    naoAbrange: ["Aumento da satisfação do cliente como finalidade primária — o foco é a base operacional interna, ainda que possa impactar a percepção do cliente indiretamente"]
+  },
+  {
+    num: 6,
+    persp: "processos",
+    perspLabel: "Processos",
+    title: "Aprimorar processos de gestão integrada",
+    description: "Fortalecer a gestão integrada da organização por meio da harmonização e conexão efetiva entre as áreas, evitando atuações fragmentadas e silos. Garantir fluidez e confiabilidade no fluxo de informações entre áreas, reduzindo inconsistências, retrabalho e dependência de atividades manuais. Proporcionar visão holística do negócio para apoiar a tomada de decisão da liderança, viabilizada por sistemas corporativos integrados (ERPs, plataformas analíticas, automação), reduzindo burocracias internas.",
+    indicadores: [
+      "Redução de retrabalho decorrente de falhas de comunicação e integração entre áreas",
+      "Qualidade e assertividade dos indicadores usados na tomada de decisão (ex.: alinhamento entre capacidade operacional e volume de vendas)",
+      "Redução da burocracia interna"
+    ],
+    temas: ["Evoluir Modelo de Gestão das Informações"],
+    naoAbrange: ["Redução de sinistralidade — já foi prioridade no passado e está sob controle; segue relevante, mas não é estratégica no momento"]
+  },
+  {
+    num: 7,
+    persp: "pessoas",
+    perspLabel: "Aprendizagem e crescimento",
+    title: "Evoluir pessoas para colaborar e realizar com foco em cliente e resultados",
+    description: "Promover transformação cultural que estimule colaboração, orientação a resultados e entrega efetiva de valor, substituindo a lógica de esforço pela lógica de impacto. Desenvolver um ambiente em que as pessoas atuem de forma integrada e autônoma, com o cliente no centro das decisões e quebra de silos. Fortalecer competências como letramento de dados, responsabilização individual e coletiva, decisão baseada em evidências e proposição ativa de melhorias. Ações incluem capacitação, assessments de liderança, ferramentas e práticas de comunicação, atuação multidisciplinar e maior transparência sobre resultados e saúde financeira da companhia.",
+    indicadores: [
+      "Resultados da pesquisa de cultura organizacional (Modelo Barrett, 7 níveis de consciência)",
+      "Resultados das pesquisas de clima organizacional",
+      "Redução de burocracias internas",
+      "Evolução do pipeline de sucessão"
+    ],
+    temas: ["Evoluir Cultura"],
+    naoAbrange: []
+  }
+];
 
-  const FRENTES = [
-    {id:1, perspective:'clientes', label:'Fortalecer a percepção do portfólio',
-      keywords:['marca','percepção','reconhecimento','portfólio','divulgação','posicionamento','conhecid','imagem'],
-      krs:[
-        {desc:'Aumentar o reconhecimento espontâneo da marca', unit:'%',
-         why:'Mede diretamente se mais pessoas lembram da marca sem estímulo — um indicador direto de presença de mercado, e não apenas de esforço de divulgação.',
-         tip:'Use uma pesquisa de marca (mesmo informal, com clientes e prospects) como linha de base. Um salto de 3 a 5 pontos percentuais por semestre costuma ser ambicioso e realista.'},
-        {desc:'Elevar o índice de conhecimento do portfólio completo entre corretores e canais parceiros', unit:'%',
-         why:'Se quem vende não conhece todos os produtos, o portfólio nunca será percebido por completo pelo cliente final.',
-         tip:'Baseie-se em uma avaliação simples (quiz ou pesquisa) com a rede de vendas antes e depois de uma ação de capacitação.'},
-        {desc:'Aumentar o percentual de clientes com mais de um produto contratado (cross-sell)', unit:'%',
-         why:'Prova que o portfólio está sendo percebido como integrado, e não apenas pelo produto de entrada.',
-         tip:'Baseline: % atual da carteira com 2+ produtos. Meta: projete com base no potencial de cross-sell já mapeado.'}
-      ]},
-    {id:2, perspective:'clientes', label:'Crescer a carteira com sustentabilidade e diversificação',
-      keywords:['crescer','carteira','novos clientes','diversificação','captação','vendas','novos segurados','expansão','crescimento'],
-      krs:[
-        {desc:'Aumentar o número total de clientes ativos', unit:'nº',
-         why:'É a métrica mais direta de crescimento — mostra se a base está de fato se expandindo, não apenas o faturamento.',
-         tip:'Baseline: nº atual de clientes ativos (com apólice vigente). Meta: defina junto com a área comercial, considerando sazonalidade.'},
-        {desc:'Elevar a participação de produtos além do principal no total de receita (diversificação)', unit:'%',
-         why:'Crescer só concentrado em um produto aumenta o risco. Diversificação é sustentabilidade, não só volume.',
-         tip:'Calcule a % de receita fora do produto-carro-chefe hoje, e estabeleça quanto ela deve crescer no período.'},
-        {desc:'Aumentar o número de canais ou parceiros ativos na distribuição', unit:'nº',
-         why:'Mais canais ativos reduzem a dependência de um único ponto de venda e ampliam o alcance de forma sustentável.',
-         tip:'Conte parceiros com pelo menos uma venda no período como "ativos" para a linha de base.'}
-      ]},
-    {id:3, perspective:'clientes', label:'Ampliar a satisfação e a confiança dos clientes',
-      keywords:['satisfação','confiança','nps','atendimento','experiência','reclamação','csat'],
-      krs:[
-        {desc:'Elevar o NPS geral', unit:'pontos',
-         why:'É o indicador mais usado de lealdade e recomendação — resume em um número a percepção geral do cliente.',
-         tip:'Baseline: última medição de NPS disponível. Metas de +5 a +10 pontos por semestre já são consideradas ambiciosas na maioria dos setores.'},
-        {desc:'Aumentar o CSAT no atendimento e na jornada de sinistro', unit:'%',
-         why:'O NPS mede a relação geral; o CSAT mede a satisfação em um momento específico — geralmente o mais crítico da experiência.',
-         tip:'Meça CSAT logo após o atendimento (pesquisa pós-interação) para ter uma linha de base confiável.'},
-        {desc:'Reduzir o número de reclamações registradas em órgãos reguladores ou de defesa do consumidor', unit:'nº',
-         why:'Reclamações formais são um sinal de insatisfação que já escapou do controle interno — reduzi-las indica melhora real na experiência.',
-         tip:'Use o número de reclamações do último período (ex.: últimos 12 meses) como linha de base.'}
-      ]},
-    {id:4, perspective:'processos', label:'Implementar a gestão integrada de canais de vendas',
-      keywords:['canais de venda','corretor','integração comercial','plataforma de vendas','cooperativa de crédito','canal de distribuição'],
-      krs:[
-        {desc:'Integrar os canais de venda a uma plataforma única de gestão comercial', unit:'%',
-         why:'Canais desconectados geram retrabalho e perda de informação sobre o cliente — a integração é o que viabiliza uma visão única.',
-         tip:'Meça como % dos canais já operando na plataforma única, com meta de cobertura total até o prazo definido.'},
-        {desc:'Reduzir o tempo médio do ciclo de vendas entre canais', unit:'dias',
-         why:'Um ciclo mais curto é sinal de que os canais estão de fato trabalhando de forma integrada, e não em silos.',
-         tip:'Baseline: tempo médio hoje, do primeiro contato até a emissão da apólice, por canal.'},
-        {desc:'Aumentar a taxa de conversão de leads compartilhados entre canais', unit:'%',
-         why:'Mostra se a integração está gerando resultado prático — leads que circulam entre canais e se convertem melhor.',
-         tip:'Baseline: taxa de conversão atual de leads que passam por mais de um canal antes da venda.'}
-      ]},
-    {id:5, perspective:'processos', label:'Evoluir os processos de gestão dos clientes',
-      keywords:['atendimento ao cliente','processo de atendimento','jornada do cliente','autoatendimento','sac','resposta ao cliente','tempo de resposta'],
-      krs:[
-        {desc:'Reduzir o tempo médio de resposta a solicitações dos clientes', unit:'horas ou dias',
-         why:'Tempo de resposta é um dos fatores mais citados em pesquisas de satisfação — e um dos mais fáceis de medir e melhorar processo a processo.',
-         tip:'Baseline: tempo médio atual entre a solicitação e a primeira resposta útil, não apenas a confirmação automática.'},
-        {desc:'Aumentar o percentual de jornadas disponíveis em autoatendimento digital', unit:'%',
-         why:'Mais autoatendimento reduz a dependência de atendimento humano para questões simples, liberando a equipe para casos complexos.',
-         tip:'Liste as jornadas do cliente hoje e calcule quantas já têm opção 100% digital como linha de base.'},
-        {desc:'Elevar o índice de resolução no primeiro contato (FCR)', unit:'%',
-         why:'Resolver na primeira vez evita retrabalho e é um dos indicadores mais fortes de eficiência percebida pelo cliente.',
-         tip:'Baseline: % de chamados/solicitações resolvidos sem necessidade de um segundo contato, no último trimestre.'}
-      ]},
-    {id:6, perspective:'processos', label:'Aprimorar os processos de gestão integrada',
-      keywords:['processo interno','eficiência operacional','custo administrativo','padronização','integração de dados','backoffice'],
-      krs:[
-        {desc:'Reduzir o índice de despesas administrativas sobre a receita', unit:'%',
-         why:'É a forma mais direta de medir ganho de eficiência operacional — fazer mais com uma estrutura de custo mais enxuta.',
-         tip:'Baseline: % atual de despesas administrativas sobre a receita, extraído do último fechamento disponível.'},
-        {desc:'Aumentar o percentual de processos internos mapeados e padronizados entre áreas', unit:'%',
-         why:'Processos padronizados são a base para automatizar e reduzir erros — sem mapeamento, qualquer ganho de eficiência é pontual.',
-         tip:'Conte quantos processos-chave já têm um fluxo documentado e padronizado hoje como ponto de partida.'},
-        {desc:'Reduzir o tempo médio de integração de dados entre áreas ou unidades', unit:'dias',
-         why:'Dados demorados para integrar atrasam decisões e geram retrabalho em cadeia — reduzir esse tempo acelera toda a operação.',
-         tip:'Baseline: tempo médio hoje entre a geração do dado em uma área e sua disponibilidade consolidada para uso.'}
-      ]},
-    {id:7, perspective:'aprendizagem', label:'Evoluir pessoas para colaborar e realizar com foco em cliente e resultados',
-      keywords:['pessoas','colaboradores','cultura','clima organizacional','engajamento','treinamento','liderança','equipe','turnover'],
-      krs:[
-        {desc:'Elevar o índice de clima organizacional', unit:'pontos',
-         why:'Clima organizacional é um preditor forte de produtividade e retenção — pessoas engajadas entregam mais e ficam mais tempo.',
-         tip:'Baseline: última pesquisa de clima aplicada. Compare com a média do setor, se disponível, para calibrar a meta.'},
-        {desc:'Aumentar o eNPS (satisfação interna dos colaboradores)', unit:'pontos',
-         why:'Assim como o NPS mede a lealdade do cliente, o eNPS mede a disposição do colaborador em recomendar a empresa como lugar para trabalhar.',
-         tip:'Baseline: última medição de eNPS. Metas de +5 a +10 pontos por ciclo já são consideradas relevantes.'},
-        {desc:'Reduzir o turnover voluntário em posições-chave', unit:'%',
-         why:'Turnover alto em posições-chave indica problemas de cultura, liderança ou reconhecimento — e tem custo direto de recontratação e treinamento.',
-         tip:'Baseline: % de saída voluntária nessas posições nos últimos 12 meses.'}
-      ]}
-  ];
+const TEMAS = [
+  {
+    id: 1,
+    titulo: "Evoluir modelo de negócio SUSEP",
+    meta: "crescimento anual de 20% em Vida e RE",
+    descricao: "O crescimento exponencial em SUSEP é essencial para equilibrar a margem bruta da saúde, aproximando a empresa da meta de dobrar o prêmio total em quatro anos (50% saúde / 50% outros negócios). A escolha dos ramos Vida e RE se deve ao ticket médio mais alto de Vida e aos desafios operacionais de RE, cuja otimização é fundamental para eficiência e competitividade.",
+    perguntaChave: "Como promover o crescimento de 20% a.a. de SUSEP (Vida e RE), melhorando a experiência do cliente e do canal de vendas e construindo um diferencial competitivo?",
+    objetivos: [1, 2, 4]
+  },
+  {
+    id: 2,
+    titulo: "Evoluir modelo de negócio Saúde",
+    meta: "250 mil vidas em São Paulo até 2028",
+    descricao: "O foco principal é a praça de São Paulo, mercado-chave com baixa penetração da marca. São necessárias estratégias duplas: aumentar vendas e, simultaneamente, reduzir a taxa de perda de clientes, alinhado às metas de rentabilidade e à margem da companhia.",
+    perguntaChave: "Como chegar a 250 mil vidas em São Paulo Capital nos próximos 4 anos, e qual a expectativa de mix entre PME e empresarial?",
+    objetivos: [1, 2, 4]
+  },
+  {
+    id: 3,
+    titulo: "Evoluir modelo de negócio Odonto",
+    meta: "4 milhões de vidas em Odonto até 2028",
+    descricao: "Meta projetada com base na extensa base de clientes de saúde e na força do Sistema Unimed. O desafio central é garantir crescimento sustentável e fortalecer a parceria com o Sistema Unimed para maximizar o potencial de mercado, considerando o alto percentual de perda de carteira ao ano.",
+    perguntaChave: "Como crescer 4 milhões de vidas em Odonto, considerando o alto percentual de perda da carteira por ano?",
+    objetivos: [1, 2, 5]
+  },
+  {
+    id: 4,
+    titulo: "Evoluir processos-chave voltados à cadeia de valor dos clientes",
+    meta: "aumento de satisfação, NPS e retenção",
+    descricao: "A eficiência operacional é um dos direcionadores estratégicos. Com metas de crescimento agressivas para SUSEP, Saúde em São Paulo e Odonto, aprimorar os processos é vital para garantir que a estrutura operacional suporte o crescimento esperado, melhorando a experiência do cliente e a capacidade de entrega.",
+    perguntaChave: "Como oferecer uma jornada ao cliente que seja ágil, integrada e resolutiva?",
+    objetivos: [3, 5]
+  },
+  {
+    id: 5,
+    titulo: "Evoluir modelo de gestão das informações",
+    meta: "estrutura de governança de dados implementada",
+    descricao: "A ausência de uma área dedicada à governança de dados representa um risco estratégico diante das metas de crescimento ambiciosas. O tema visa criar uma estrutura sólida de governança, assegurando que os dados sejam usados de forma segura e ética e aculturando a organização a decisões baseadas em informações confiáveis. Frente em processo de ressignificação, com escopo em revisão.",
+    perguntaChave: "Como disponibilizar informações gerenciais de forma integrada, confiável, segura e abrangente, e como criar uma cultura orientada a dados?",
+    objetivos: [6]
+  },
+  {
+    id: 6,
+    titulo: "Evoluir cultura",
+    meta: "clima organizacional acima da média do ranking de Lugares Incríveis para Trabalhar",
+    descricao: "Único tema mantido do ciclo anterior. Visa uma mudança significativa na cultura, com foco no desenvolvimento de pessoas para fortalecer a colaboração, o foco no cliente e a busca por resultados, sem comprometer o clima organizacional já conquistado.",
+    perguntaChave: "Como instalar uma cultura de resultados por meio da colaboração, fortalecendo o propósito da companhia?",
+    objetivos: [7]
+  },
+  {
+    id: 7,
+    titulo: "Lançar 4 novos negócios até 2028",
+    meta: "R$ 1,4 bilhão em receita via novos modelos de negócio",
+    descricao: "Mesmo com crescimento exponencial em SUSEP, a receita gerada não seria suficiente para dobrar o faturamento com margem bruta equilibrada de 50% saúde e 50% outros negócios. A expansão para novos negócios é essencial para diversificar o portfólio e assegurar um crescimento robusto e sustentável.",
+    perguntaChave: "",
+    objetivos: [2]
+  },
+  {
+    id: 8,
+    titulo: "Assegurar gestão da marca como ativo estratégico",
+    meta: "reputação de marca fortalecida em mercados-chave",
+    descricao: "Eventos passados em diversas regiões afetaram a reputação da companhia. Para garantir que o crescimento proposto para a saúde em São Paulo se concretize, é essencial fortalecer a marca. A gestão proativa da marca ajuda a recuperar a confiança do mercado, mitigar riscos e assegurar que a reputação impulsione, em vez de limitar, a expansão dos negócios.",
+    perguntaChave: "",
+    objetivos: [1, 3, 5]
+  }
+];
 
-  const GERAL_KRS = [
-    {desc:'Aumentar a adesão da iniciativa entre o público-alvo', unit:'%',
-     why:'Antes de medir impacto, é preciso garantir que a iniciativa está de fato sendo usada ou adotada pelas pessoas certas.',
-     tip:'Defina quem é o público-alvo e meça que fração dele já está engajada com a iniciativa hoje.'},
-    {desc:'Elevar o nível de satisfação das pessoas envolvidas', unit:'%',
-     why:'Satisfação é um indicador de qualidade percebida — mesmo iniciativas bem executadas podem falhar se não forem bem recebidas.',
-     tip:'Uma pesquisa simples de 1 a 5 já é suficiente como linha de base inicial.'},
-    {desc:'Reduzir o tempo ou custo do processo relacionado', unit:'% ou dias',
-     why:'Ganho de eficiência é um resultado concreto e fácil de comunicar, mesmo quando o tema ainda não tem métricas maduras.',
-     tip:'Meça o tempo ou custo atual do processo antes de qualquer mudança, para ter uma linha de base confiável.'}
-  ];
+const PERSPECTIVES = [
+  { key: "clientes", label: "Clientes e mercado", color: "var(--green)" },
+  { key: "processos", label: "Processos", color: "var(--amber)" },
+  { key: "pessoas", label: "Aprendizagem e crescimento", color: "var(--rose)" }
+];
 
-  const IDEA_EXAMPLES = [
-    'reduzir o tempo de resposta ao segurado no sinistro',
-    'aumentar as vendas nos canais parceiros',
-    'melhorar o clima organizacional do time',
-    'crescer a base de clientes com diversificação'
-  ];
+let selectedObjNum = null;
 
-  const ideaInput = document.getElementById('ideaInput');
-  const exampleChips = document.getElementById('exampleChips');
-  exampleChips.innerHTML = IDEA_EXAMPLES.map(t=>`<button type="button" class="example-chip">${t}</button>`).join('');
-  exampleChips.querySelectorAll('.example-chip').forEach(chip=>{
-    chip.addEventListener('click', ()=>{ ideaInput.value = chip.textContent; ideaInput.focus(); });
-  });
+function renderObjectives() {
+  const container = document.getElementById('objectives-list');
+  container.innerHTML = '';
+  PERSPECTIVES.forEach(persp => {
+    const group = document.createElement('div');
+    group.className = 'persp-group';
+    const header = document.createElement('div');
+    header.className = 'persp-header';
+    header.innerHTML = '<span class="bar" style="background:' + persp.color + '"></span><h2>' + persp.label + '</h2>';
+    group.appendChild(header);
 
-  function detectFrente(text){
-    const lower = text.toLowerCase();
-    let best = null, bestScore = 0;
-    FRENTES.forEach(f=>{
-      let score = 0;
-      f.keywords.forEach(k=>{ if(lower.includes(k)) score++; });
-      if(score > bestScore){ bestScore = score; best = f; }
+    OBJECTIVES.filter(o => o.persp === persp.key).forEach(obj => {
+      const card = document.createElement('div');
+      card.className = 'obj-card persp-' + obj.persp;
+      card.id = 'card-' + obj.num;
+
+      const head = document.createElement('div');
+      head.className = 'obj-head';
+      head.innerHTML =
+        '<span class="obj-num">' + String(obj.num).padStart(2, '0') + '</span>' +
+        '<span class="obj-title">' + obj.title + '</span>' +
+        '<span class="obj-toggle" id="toggle-' + obj.num + '"><i>ver detalhes</i></span>';
+      head.addEventListener('click', function(e) {
+        if (e.target.classList.contains('use-btn')) return;
+        toggleBody(obj.num);
+      });
+
+      const body = document.createElement('div');
+      body.className = 'obj-body';
+      body.id = 'body-' + obj.num;
+
+      let naoAbrangeHtml = '';
+      if (obj.naoAbrange.length) {
+        naoAbrangeHtml = '<p class="field-label">Não abrange</p><ul>' +
+          obj.naoAbrange.map(n => '<li>' + n + '</li>').join('') + '</ul>';
+      }
+
+      body.innerHTML =
+        '<p>' + obj.description + '</p>' +
+        '<p class="field-label">Indicadores de referência</p>' +
+        '<ul>' + obj.indicadores.map(i => '<li>' + i + '</li>').join('') + '</ul>' +
+        '<p class="field-label">Temas estratégicos relacionados</p>' +
+        '<div>' + obj.temas.map(t => '<button class="tema-chip" data-tema-nome="' + t.replace(/"/g, '&quot;') + '">' + t + '</button>').join('') + '</div>' +
+        naoAbrangeHtml +
+        '<button class="use-btn" id="use-' + obj.num + '">Usar este objetivo</button>';
+
+      card.appendChild(head);
+      card.appendChild(body);
+      group.appendChild(card);
     });
-    return bestScore>0 ? best : null;
-  }
-
-  function renderResults(){
-    const text = ideaInput.value.trim();
-    if(text.length<6){ ideaInput.focus(); return; }
-    const frente = detectFrente(text);
-    const persp = frente ? PERSPECTIVES[frente.perspective] : PERSPECTIVES.geral;
-    const krs = frente ? frente.krs : GERAL_KRS;
-
-    const tagWrap = document.getElementById('detectedTagWrap');
-    tagWrap.innerHTML = `<div class="detected-tag" style="background:${persp.bg};color:${persp.text};border:1px solid ${persp.border}">
-      ${frente ? `Frente identificada: ${frente.label}` : persp.label}
-    </div>`;
-
-    const cardsEl = document.getElementById('krCards');
-    cardsEl.innerHTML = krs.map(k=>`
-      <div class="kr-card" style="border-left-color:${persp.border}">
-        <div class="kr-sentence">
-          <span class="chip verbo">${verbFrom(k.desc)}</span>
-          <span class="chip metrica">${metricFrom(k.desc)}</span>
-          <span class="chip placeholder">linha de base → meta (${k.unit})</span>
-          <span class="chip prazo">até [prazo]</span>
-        </div>
-        <dl class="kr-explain">
-          <dt>Por que funciona</dt><dd>${k.why}</dd>
-          <dt>Como definir</dt><dd>${k.tip}</dd>
-        </dl>
-      </div>
-    `).join('');
-
-    document.getElementById('results').style.display = 'block';
-    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
-  }
-
-  // Split "Verbo + resto" for visual chip — first word is the action verb in all templates
-  function verbFrom(desc){
-    const parts = desc.split(' ');
-    return parts[0];
-  }
-  function metricFrom(desc){
-    const parts = desc.split(' ');
-    return parts.slice(1).join(' ');
-  }
-
-  document.getElementById('searchBtn').addEventListener('click', renderResults);
-  ideaInput.addEventListener('keydown', (e)=>{
-    if(e.key==='Enter' && (e.metaKey || e.ctrlKey)) renderResults();
+    container.appendChild(group);
   });
-  document.getElementById('searchAgainBtn').addEventListener('click', ()=>{
-    document.getElementById('results').style.display='none';
-    ideaInput.value='';
-    ideaInput.focus();
-    window.scrollTo({top:0, behavior:'smooth'});
+
+  OBJECTIVES.forEach(obj => {
+    document.getElementById('use-' + obj.num).addEventListener('click', function() {
+      selectObjective(obj.num);
+    });
   });
-})();
+
+  container.querySelectorAll('.tema-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      const nome = chip.getAttribute('data-tema-nome');
+      const tema = TEMAS.find(t => t.titulo === nome);
+      if (tema) openTema(tema.id);
+    });
+  });
+}
+
+function renderTemas() {
+  const container = document.getElementById('temas-list');
+  container.innerHTML = '';
+  TEMAS.forEach(tema => {
+    const card = document.createElement('div');
+    card.className = 'tema-card';
+    card.id = 'tema-' + tema.id;
+
+    const head = document.createElement('div');
+    head.className = 'tema-head';
+    head.innerHTML =
+      '<span class="tema-num">' + String(tema.id).padStart(2, '0') + '</span>' +
+      '<div class="tema-title-wrap"><div class="tema-title">' + tema.titulo + '</div>' +
+      (tema.meta ? '<div class="tema-meta">' + tema.meta + '</div>' : '') + '</div>' +
+      '<span class="tema-toggle" id="tema-toggle-' + tema.id + '"><i>ver detalhes</i></span>';
+    head.addEventListener('click', function(e) {
+      if (e.target.classList.contains('tema-obj-chip')) return;
+      toggleTemaBody(tema.id);
+    });
+
+    const body = document.createElement('div');
+    body.className = 'tema-body';
+    body.id = 'tema-body-' + tema.id;
+
+    const objChips = tema.objetivos.map(n => {
+      const o = OBJECTIVES.find(x => x.num === n);
+      return '<button class="tema-obj-chip" data-obj-num="' + n + '">' + n + '. ' + (o ? o.title : '') + '</button>';
+    }).join('');
+
+    body.innerHTML =
+      '<p>' + tema.descricao + '</p>' +
+      (tema.perguntaChave ? ('<p class="field-label">Pergunta-chave</p><p>' + tema.perguntaChave + '</p>') : '') +
+      '<p class="field-label">Objetivos impactados</p>' +
+      '<div class="tema-obj-links">' + objChips + '</div>';
+
+    card.appendChild(head);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.tema-obj-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      const num = parseInt(chip.getAttribute('data-obj-num'), 10);
+      openObjetivo(num);
+    });
+  });
+}
+
+function toggleTemaBody(id) {
+  const body = document.getElementById('tema-body-' + id);
+  const toggle = document.getElementById('tema-toggle-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  toggle.innerHTML = isOpen ? '<i>ver detalhes</i>' : '<i>ocultar</i>';
+}
+
+function openTema(id) {
+  const body = document.getElementById('tema-body-' + id);
+  if (!body.classList.contains('open')) toggleTemaBody(id);
+  document.getElementById('tema-' + id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function openObjetivo(num) {
+  const body = document.getElementById('body-' + num);
+  if (!body.classList.contains('open')) toggleBody(num);
+  document.getElementById('card-' + num).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function toggleBody(num) {
+  const body = document.getElementById('body-' + num);
+  const toggle = document.getElementById('toggle-' + num);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  toggle.innerHTML = isOpen ? '<i>ver detalhes</i>' : '<i>ocultar</i>';
+}
+
+function selectObjective(num) {
+  selectedObjNum = num;
+  document.querySelectorAll('.obj-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.use-btn').forEach(b => { b.classList.remove('active'); b.textContent = 'Usar este objetivo'; });
+  document.getElementById('card-' + num).classList.add('selected');
+  const btn = document.getElementById('use-' + num);
+  btn.classList.add('active');
+  btn.textContent = 'Objetivo selecionado';
+
+  const obj = OBJECTIVES.find(o => o.num === num);
+  const pill = document.getElementById('selected-pill');
+  pill.classList.remove('empty');
+  pill.textContent = 'Objetivo ' + num + ' · ' + obj.title;
+}
+
+renderObjectives();
+renderTemas();
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('gen-btn').addEventListener('click', async function() {
+  const idea = document.getElementById('idea-input').value.trim();
+  const resultDiv = document.getElementById('result');
+
+  if (!selectedObjNum) {
+    resultDiv.classList.remove('hidden');
+    resultDiv.innerHTML = '<div class="error-box">Selecione um objetivo antes de gerar KRs e iniciativas.</div>';
+    return;
+  }
+  if (!idea) {
+    resultDiv.classList.remove('hidden');
+    resultDiv.innerHTML = '<div class="error-box">Descreva sua ideia no campo acima.</div>';
+    return;
+  }
+
+  const obj = OBJECTIVES.find(o => o.num === selectedObjNum);
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = 'Gerando...';
+  resultDiv.classList.remove('hidden');
+  resultDiv.innerHTML = '<p class="loading">Analisando o objetivo e a ideia...</p>';
+
+  const temasDoObjetivo = TEMAS.filter(t => t.objetivos.includes(obj.num));
+  let temasContexto = '';
+  if (temasDoObjetivo.length) {
+    temasContexto = '\nTEMAS ESTRATÉGICOS RELACIONADOS A ESTE OBJETIVO (use as metas abaixo como baseline/meta real quando fizer sentido, em vez de placeholder):\n' +
+      temasDoObjetivo.map(t => '- ' + t.titulo + (t.meta ? (': meta declarada = ' + t.meta) : '')).join('\n') + '\n';
+  }
+
+  const systemPrompt = 'Você é um assistente de estratégia corporativa da Seguros Unimed. Seu único trabalho é gerar Key Results (KRs) e Iniciativas para o Objetivo informado abaixo. O Objetivo já está definido e travado: nunca o altere, renomeie ou substitua por outro.\n\n' +
+    'OBJETIVO: ' + obj.title + '\n' +
+    'PERSPECTIVA: ' + obj.perspLabel + '\n' +
+    'DESCRIÇÃO OFICIAL: ' + obj.description + '\n' +
+    'INDICADORES DE REFERÊNCIA: ' + obj.indicadores.join('; ') + '\n' +
+    'TEMAS RELACIONADOS: ' + obj.temas.join(', ') + '\n' +
+    (obj.naoAbrange.length ? ('ESTE OBJETIVO NÃO ABRANGE: ' + obj.naoAbrange.join('; ') + '\n') : '') +
+    temasContexto +
+    '\nRegras:\n' +
+    '- Gere de 2 a 4 Key Results mensuráveis (com métrica e direção clara: aumentar/reduzir/atingir). Se houver uma meta declarada em algum tema estratégico relacionado e ela for pertinente à ideia do usuário, use esse número real como meta do KR. Caso contrário, e não havendo baseline ou meta numérica na ideia do usuário, use um placeholder como [baseline] e [meta] em vez de inventar números.\n' +
+    '- Para cada KR, gere de 1 a 3 iniciativas amarradas a ele, cada uma com um nome curto e um racional de uma frase.\n' +
+    '- Nunca proponha iniciativas que contradigam o que o Objetivo explicitamente não abrange.\n' +
+    '- Se identificar um gap ou dependência relevante, coloque em "observacoes".\n' +
+    '- Responda SOMENTE em JSON válido, sem markdown, sem texto fora do JSON, no formato exato:\n' +
+    '{"krs": [{"kr": "texto do KR", "iniciativas": [{"nome": "nome curto", "racional": "por que essa iniciativa move o KR"}]}], "observacoes": "texto ou string vazia"}';
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1500,
+        system: systemPrompt,
+        messages: [
+          { role: "user", content: "Ideia: " + idea }
+        ]
+      })
+    });
+
+    const data = await response.json();
+    const textBlock = (data.content || []).find(b => b.type === 'text');
+    if (!textBlock) throw new Error('Resposta sem conteúdo de texto');
+
+    let clean = textBlock.text.trim().replace(/^```json/, '').replace(/^```/, '').replace(/```$/, '').trim();
+    const parsed = JSON.parse(clean);
+
+    let html = '';
+    (parsed.krs || []).forEach((krItem, idx) => {
+      html += '<div class="kr-block">';
+      html += '<p class="kr-num">Key Result ' + (idx + 1) + '</p>';
+      html += '<p class="kr-text">' + escapeHtml(krItem.kr) + '</p>';
+      (krItem.iniciativas || []).forEach(ini => {
+        html += '<div class="init-item"><div class="init-name">' + escapeHtml(ini.nome) + '</div><div class="init-rationale">' + escapeHtml(ini.racional) + '</div></div>';
+      });
+      html += '</div>';
+    });
+
+    if (parsed.observacoes) {
+      html += '<div class="obs-box"><p class="field-label">Observações</p>' + escapeHtml(parsed.observacoes) + '</div>';
+    }
+
+    resultDiv.innerHTML = html || '<div class="error-box">Não foi possível interpretar a resposta. Tente novamente.</div>';
+  } catch (err) {
+    console.error(err);
+    resultDiv.innerHTML = '<div class="error-box">Algo deu errado ao gerar as sugestões. Tente novamente em instantes.</div>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Gerar KRs e iniciativas';
+  }
+});
 </script>
+
 </body>
 </html>
